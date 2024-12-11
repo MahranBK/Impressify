@@ -1,0 +1,11 @@
+"1": Binary images (1-bit pixels, black and white).
+
+"L" (Luminance): Grayscale image (8-bit pixels, value from 0(black) to 255(white))
+
+"RGB": True color images (3x8-bit pixels, true color).
+
+"RGBA": True color with transparency (4x8-bit pixels, true color with alpha channel).
+
+"CMYK": Pre-press images (4x8-bit pixels, color separation).
+
+"P": 8-bit pixels, mapped to any other mode using a color palette.
