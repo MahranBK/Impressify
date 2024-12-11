@@ -1,6 +1,9 @@
 from PIL import Image, ImageDraw, ImageOps
 
-def transform_circular(image):
+def crop_center_circle(image):
+    offset = (image.width - image.height) // 2
+    image = image.crop((offset, 0, image.height + offset, image.height))
+    
     mask = Image.new("L", image.size, 0)
     draw = ImageDraw.Draw(mask)
     draw.ellipse(((0, 0), image.size), fill=255)
@@ -43,7 +46,7 @@ def round_edges(img, radius):
 if __name__ == "__main__":
     with Image.open("./assets/Ford Mustang 1969.jpg") as image:
         image = image.convert("RGBA")
-        circularImage = transform_circular(image)
+        circularImage = crop_center_circle(image)
         circularImage.save("./modified_assets/circular cropped Ford Mustang 1969.png")
 
         rounded_img = round_edges(image, 700)
