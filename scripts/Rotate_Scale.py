@@ -1,15 +1,11 @@
 from PIL import Image
 
-def scaleByFactor(img, f):
-    if f < 0:
-        raise Exception("Scale factor value must be greater than 0 !")
-    return img.resize((round(img.width * f), round(img.height * f)))
+def scale_by_factor(img, factor):
+    """Scales the image by the given factor"""
+    if factor <= 0:
+        raise ValueError("Scale factor must be greater than 0!")
+    return img.resize((round(img.width * factor), round(img.height * factor)))
 
-if __name__ == "__main__":
-    with Image.open("./assets/tiger.jpg") as image:
-        rotated_image = image.rotate(90, expand=True)
-        scaled_image = image.resize((700,300))
-        scaled_image1 = scaleByFactor(image, 1.2)
-        print(scaled_image1.size)
-        rotated_image.save("./modified_assets/modified_tiger.jpg")
-        scaled_image1.save("./modified_assets/modified_tiger1.jpg")
+def rotate_image(img):
+    """Rotates the image by -90 degrees"""
+    return img.rotate(-90, expand=True)
