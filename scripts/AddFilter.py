@@ -16,6 +16,7 @@ def apply_filter(img, filter_type):
         "Box Blur": ImageFilter.BoxBlur(1),
         "Emboss": ImageFilter.EMBOSS,
         "Sharpen": ImageFilter.SHARPEN,
+        "Smooth": ImageFilter.SMOOTH,  # Added Smooth filter
     }
     if filter_type in filters:
         return img.filter(filters[filter_type])
