@@ -5,7 +5,7 @@ def darken_image(img, factor=0.5):
     enhancer = ImageEnhance.Brightness(img)
     return enhancer.enhance(factor)
 
-def brighten_image(img, factor=1.5):
+def brighten_image(img, factor=1):
     """Brightens the image by the given factor"""
     enhancer = ImageEnhance.Brightness(img)
     return enhancer.enhance(factor)
