@@ -210,7 +210,7 @@ class ImpressifyApp:
         """Scale the image by a factor"""
         if self.image:
             try:
-                factor = float(self.size_entry.get()) if self.size_entry.get() else 1.2
+                factor = 1.2
                 if factor <= 0:
                     raise ValueError("Scale factor must be greater than 0!")
                 self.save_image_state()
