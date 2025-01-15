@@ -8,46 +8,57 @@ class ImpressifyApp:
         self.root = root
         self.root.title("Impressify")
 
+        # Undo and Redo stacks for image history
+        self.undo_stack = []
+        self.redo_stack = []
+
         # Maximize window but leave window controls visible
         self.root.state('zoomed')
 
         # Get screen height for canvas size
         screen_height = self.root.winfo_screenheight()
-        self.root.geometry(f"{self.root.winfo_screenwidth()}x{screen_height}")  # Maximized width and height
+        self.root.geometry(f"{self.root.winfo_screenwidth()}x{screen_height}")
 
         # Canvas to display the image
         self.canvas = Canvas(root, width=1050, height=screen_height - 100, bg="gray")
-        self.canvas.grid(row=0, column=0, columnspan=4, rowspan=10)  # Placing the canvas on the left side
+        self.canvas.grid(row=0, column=0, columnspan=4, rowspan=10, sticky="nsew")
 
-        # Buttons for features on the right (Load Image and Save Image ahead of text inputs)
-        self.load_button = Button(root, text="Load Image", command=self.load_image, bg="#2196F3", fg="white")
-        self.load_button.grid(row=1, column=5, columnspan=2,  padx=10, pady=10, sticky="nsew")
+        # Buttons for Load and Save Image on the same row
+        self.load_button = Button(root, text="Load Image", command=self.load_image, bg="#155E95", fg="white", width=15)
+        self.load_button.grid(row=1, column=5, padx=5, pady=5, sticky="nsew")
 
-        self.save_button = Button(root, text="Save Image", command=self.save_image, bg="#2196F3", fg="white")
-        self.save_button.grid(row=2, column=5, columnspan=2,  padx=10, pady=10, sticky="nsew")
+        self.save_button = Button(root, text="Save Image", command=self.save_image, bg="#155E95", fg="white", width=15)
+        self.save_button.grid(row=1, column=6, padx=5, pady=5, sticky="nsew")
+
+        # Undo and Redo buttons below Load and Save
+        self.undo_button = Button(root, text="Undo", command=self.undo_action, bg="#6A80B9", fg="white", width=15)
+        self.undo_button.grid(row=2, column=5, padx=5, pady=5, sticky="nsew")
+
+        self.redo_button = Button(root, text="Redo", command=self.redo_action, bg="#6A80B9", fg="white", width=15)
+        self.redo_button.grid(row=2, column=6, padx=5, pady=5, sticky="nsew")
 
         # Input fields for text, size, and color
         self.text_label = Label(root, text="Text:", font=("Arial", 12), bg="#f0f0f0")
         self.text_label.grid(row=3, column=5, padx=10, pady=5, sticky="w")
-        self.text_entry = Entry(root, width=30)
-        self.text_entry.grid(row=3, column=6, padx=10, pady=5)
+        self.text_entry = Entry(root, width=20)
+        self.text_entry.grid(row=3, column=6, padx=5, pady=5)
 
         self.size_label = Label(root, text="Text Size:", font=("Arial", 12), bg="#f0f0f0")
         self.size_label.grid(row=4, column=5, padx=10, pady=5, sticky="w")
         self.size_entry = Entry(root, width=10)
-        self.size_entry.grid(row=4, column=6, padx=10, pady=5)
+        self.size_entry.grid(row=4, column=6, padx=5, pady=5)
 
         self.color_label = Label(root, text="Text Color:", font=("Arial", 12), bg="#f0f0f0")
         self.color_label.grid(row=5, column=5, padx=10, pady=5, sticky="w")
-        self.color_button = Button(root, text="Pick Color", command=self.pick_color, bg="#4CAF50", fg="white", height=2, width=15)
-        self.color_button.grid(row=5, column=6, padx=10, pady=5)
+        self.color_button = Button(root, text="Pick Color", command=self.pick_color, bg="#4CAF50", fg="white", height=1, width=15)
+        self.color_button.grid(row=5, column=6, padx=5, pady=5)
 
         # Default color
         self.text_color = "white"
 
-        # Add Text button directly below the inputs
-        self.add_text_button = Button(root, text="Add Text", command=self.enable_text_placement, bg="#2196F3", fg="white")
-        self.add_text_button.grid(row=6, column=5, columnspan=2,  padx=10, pady=10, sticky="nsew")
+        # Add Text button
+        self.add_text_button = Button(root, text="Add Text", command=self.enable_text_placement, bg="#4CAF50", fg="white", height=1, width=15)
+        self.add_text_button.grid(row=6, column=5, columnspan=2, padx=10, pady=10, sticky="nsew")
 
         # Filter selection
         self.filter_label = Label(root, text="Select Filter:", font=("Arial", 12), bg="#f0f0f0")
@@ -57,12 +68,12 @@ class ImpressifyApp:
         self.filter_menu = OptionMenu(root, self.filter_var, "None", "Darken", "Brighten", "Box Blur", "Emboss", "Sharpen", "Smooth")
         self.filter_menu.grid(row=7, column=6, padx=10, pady=5)
 
-        self.apply_filter_button = Button(root, text="Apply Filter", command=self.apply_selected_filter, bg="#4CAF50", fg="white")
+        self.apply_filter_button = Button(root, text="Apply Filter", command=self.apply_selected_filter, bg="#AAB99A", fg="white", height=1, width=15)
         self.apply_filter_button.grid(row=8, column=5, columnspan=2, pady=10)
 
-        # Buttons for features on the right
-        self.enhance_button = Button(root, text="Enhance Resolution", command=self.enhance_resolution, bg="#2196F3", fg="white")
-        self.enhance_button.grid(row=9, column=5, columnspan=2, padx=10,  pady=10, sticky="nsew")
+        # Enhance Resolution button
+        self.enhance_button = Button(root, text="Enhance Resolution", command=self.enhance_resolution, bg="#344CB7", fg="white", height=2, width=30)
+        self.enhance_button.grid(row=9, column=5, columnspan=2, padx=10, pady=10, sticky="nsew")
 
         # Placeholder for the image
         self.image = None
@@ -72,10 +83,16 @@ class ImpressifyApp:
         # Enable text placement flag
         self.text_placement_enabled = False
 
+    def save_image_state(self):
+        """Save the current image to the undo stack"""
+        if self.image:
+            self.undo_stack.append(self.image.copy())  # Save a copy of the current image
+
     def load_image(self):
         filepath = filedialog.askopenfilename(filetypes=[("Image Files", "*.png;*.jpg;*.jpeg")])
         if filepath:
             self.image = Image.open(filepath)
+            self.save_image_state()  # Save the initial state of the image
             self.display_image()
 
     def display_image(self):
@@ -85,26 +102,37 @@ class ImpressifyApp:
 
     def darken_image(self):
         from AddFilter import darken_image
+        # Save the current image state before darkening
+        self.save_image_state()
         self.image = darken_image(self.image)
+        self.display_image()
 
     def brighten_image(self):
         from AddFilter import brighten_image
+        # Save the current image state before brightening
+        self.save_image_state()
         self.image = brighten_image(self.image)
+        self.display_image()
 
     def apply_filter(self, filter_type):
         from AddFilter import apply_filter
+        # Save the current image state before applying the filter
+        self.save_image_state()
         self.image = apply_filter(self.image, filter_type)
+        self.display_image()
 
     def apply_selected_filter(self):
         if self.image:
             filter_type = self.filter_var.get()
+            # Save the current image state before applying the selected filter
+            self.save_image_state()
+            
             if filter_type == "Darken":
                 self.darken_image()
             elif filter_type == "Brighten":
                 self.brighten_image()
             elif filter_type in ["Box Blur", "Emboss", "Sharpen", "Smooth"]:
                 self.apply_filter(filter_type)
-            self.display_image()
 
     def enable_text_placement(self):
         if self.image:
@@ -116,12 +144,20 @@ class ImpressifyApp:
             self.click_position = (event.x, event.y)
             from AddText import add_text
             text_to_add = self.text_entry.get() or "Your Text Here"
+            
             try:
                 text_size = int(self.size_entry.get()) if self.size_entry.get() else 20
             except ValueError:
                 text_size = 20  # Default size if invalid input
+            
+            # Save the current image state before adding text (for undo/redo functionality)
+            self.save_image_state()
+
+            # Add the text to the image
             self.image = add_text(self.image, text_to_add, self.click_position, size=text_size, color=self.text_color)
             self.display_image()
+
+            # Disable text placement after adding text
             self.text_placement_enabled = False
 
     def pick_color(self):
@@ -130,7 +166,11 @@ class ImpressifyApp:
             self.text_color = color_code
 
     def enhance_resolution(self):
+        """Enhance the image resolution and store the state for undo/redo"""
         if self.image:
+            # Save the current state before performing the action
+            self.save_image_state()
+
             # Save current image to the LR folder
             lr_folder = "./ai-model/ESRGAN/LR"
             results_folder = "./ai-model/ESRGAN/results"
@@ -152,6 +192,24 @@ class ImpressifyApp:
                 self.display_image()
             else:
                 print("Enhanced image not found in results folder.")
+
+    def undo_action(self):
+        """Undo the last action"""
+        if self.undo_stack:
+            # Move the current image to the redo stack
+            self.redo_stack.append(self.image)
+            # Get the last image from the undo stack and display it
+            self.image = self.undo_stack.pop()
+            self.display_image()
+
+    def redo_action(self):
+        """Redo the last undone action"""
+        if self.redo_stack:
+            # Move the current image to the undo stack
+            self.undo_stack.append(self.image)
+            # Get the last undone image from the redo stack and display it
+            self.image = self.redo_stack.pop()
+            self.display_image()
 
     def save_image(self):
         if self.image:
