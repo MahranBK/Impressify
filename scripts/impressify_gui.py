@@ -71,9 +71,15 @@ class ImpressifyApp:
         self.apply_filter_button = Button(root, text="Apply Filter", command=self.apply_selected_filter, bg="#AAB99A", fg="white", height=1, width=15)
         self.apply_filter_button.grid(row=8, column=5, columnspan=2, pady=10)
 
-        # Enhance Resolution button
-        self.enhance_button = Button(root, text="Enhance Resolution", command=self.enhance_resolution, bg="#344CB7", fg="white", height=2, width=30)
-        self.enhance_button.grid(row=9, column=5, columnspan=2, padx=10, pady=10, sticky="nsew")
+        # Enhance, Rotate, and Scale buttons in the same row
+        self.enhance_button = Button(root, text="Enhance Resolution", command=self.enhance_resolution, bg="#344CB7", fg="white", height=2, width=10)
+        self.enhance_button.grid(row=9, column=5, padx=5, pady=10, sticky="nsew")
+
+        self.rotate_button = Button(root, text="Rotate", command=self.rotate_image, bg="#344CB7", fg="white", height=2, width=10)
+        self.rotate_button.grid(row=9, column=6, padx=10, pady=10, sticky="nsew")
+
+        self.scale_button = Button(root, text="Scale", command=self.scale_image, bg="#344CB7", fg="white", height=2, width=10)
+        self.scale_button.grid(row=9, column=7, padx=10, pady=10, sticky="nsew")
 
         # Placeholder for the image
         self.image = None
@@ -192,6 +198,26 @@ class ImpressifyApp:
                 self.display_image()
             else:
                 print("Enhanced image not found in results folder.")
+
+    def rotate_image(self):
+        """Rotate the image by -90 degrees"""
+        if self.image:
+            self.save_image_state()
+            self.image = self.image.rotate(-90, expand=True)
+            self.display_image()
+
+    def scale_image(self):
+        """Scale the image by a factor"""
+        if self.image:
+            try:
+                factor = float(self.size_entry.get()) if self.size_entry.get() else 1.2
+                if factor <= 0:
+                    raise ValueError("Scale factor must be greater than 0!")
+                self.save_image_state()
+                self.image = self.image.resize((round(self.image.width * factor), round(self.image.height * factor)))
+                self.display_image()
+            except ValueError:
+                print("Invalid scale factor.")
 
     def undo_action(self):
         """Undo the last action"""
